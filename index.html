@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Strength Checker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            width: 380px;
+            max-width: 92%;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #243b55;
+            font-size: 25px;
+        }
+
+        p {
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        #suggestions {
+            text-align: left;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔐 Password Strength Checker</h1>
+
+    <p>Check your password security</p>
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+    >
+
+    <button onclick="checkPassword()">
+        Check Password
+    </button>
+
+    <h2 id="result"></h2>
+
+    <p id="score"></p>
+
+    <ul id="suggestions"></ul>
+
+    <div class="footer">
+        Cybersecurity Mini Project
+    </div>
+
+</div>
+
+<script>
+async function checkPassword() {
+
+    let password = document.getElementById("password").value;
+
+    const response = await fetch("/check", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({password: password})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        document.getElementById("result").innerText =
+            data.error || "Error";
+        return;
+    }
+
+    let result = document.getElementById("result");
+
+    result.innerText = "Strength: " + data.strength;
+
+    if (data.strength === "Weak") {
+        result.style.color = "red";
+    }
+    else if (data.strength === "Medium") {
+        result.style.color = "orange";
+    }
+    else {
+        result.style.color = "green";
+    }
+
+    document.getElementById("score").innerText =
+        "Score: " + data.score + "/5";
+
+    let list = document.getElementById("suggestions");
+
+    list.innerHTML = "";
+
+    data.suggestions.forEach(function(item) {
+        let li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
